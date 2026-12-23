@@ -1,0 +1,281 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile, language, theme, protection level, prayer preferences, and daily goals.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID matching document ID." },
+        "displayName": { "type": "string", "description": "User display name." },
+        "email": { "type": "string", "description": "User email address (private to owner and admin)." },
+        "role": { "type": "string", "enum": ["USER", "PARENT", "CHILD"], "description": "Account role." },
+        "language": { "type": "string", "enum": ["bn", "en"], "description": "UI language preference." },
+        "themeMode": { "type": "string", "enum": ["system", "light", "dark"], "description": "Theme preference." },
+        "protectionLevel": { "type": "string", "enum": ["BASIC", "MODERATE", "STRONG"], "description": "Safe browsing protection level." },
+        "dailyScreenLimitMinutes": { "type": "integer", "description": "Daily screen time limit in minutes." },
+        "dailyFocusGoalMinutes": { "type": "integer", "description": "Daily focus goal in minutes." },
+        "prayerCity": { "type": "string", "description": "Selected city key for solar prayer calculations." },
+        "prayerMethod": { "type": "string", "description": "Calculation method identifier." },
+        "suspended": { "type": "boolean", "description": "Account suspension status managed by Super Admin." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Update timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "displayName", "role", "language", "themeMode", "protectionLevel", "dailyScreenLimitMinutes", "dailyFocusGoalMinutes", "prayerCity", "prayerMethod", "suspended", "createdAt", "updatedAt"]
+    },
+    "BlockedWebsite": {
+      "title": "BlockedWebsite",
+      "description": "Custom blocked website entry for a user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "domain": { "type": "string" },
+        "category": { "type": "string", "enum": ["ADULT", "GAMBLING", "DATING", "MALWARE", "PHISHING", "SCAM", "ADS", "TRACKER", "SOCIAL", "CUSTOM"] },
+        "enabled": { "type": "boolean" },
+        "scheduled": { "type": "boolean" },
+        "scheduleLabel": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "domain", "category", "enabled", "scheduled", "scheduleLabel", "createdAt", "updatedAt"]
+    },
+    "BlockedApp": {
+      "title": "BlockedApp",
+      "description": "Application blocking rule and usage limits for a user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "packageName": { "type": "string" },
+        "appName": { "type": "string" },
+        "mode": { "type": "string", "enum": ["QUICK", "ALWAYS", "SCHEDULED", "STUDY", "WORK", "SLEEP"] },
+        "dailyLimitMinutes": { "type": "integer" },
+        "weeklyLimitMinutes": { "type": "integer" },
+        "enabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "packageName", "appName", "mode", "dailyLimitMinutes", "weeklyLimitMinutes", "enabled", "createdAt", "updatedAt"]
+    },
+    "FocusSession": {
+      "title": "FocusSession",
+      "description": "Completed or active focus/pomodoro/study/work/sleep session log.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "mode": { "type": "string", "enum": ["FOCUS", "POMODORO", "STUDY", "WORK", "SLEEP", "CUSTOM"] },
+        "plannedMinutes": { "type": "integer" },
+        "completedMinutes": { "type": "integer" },
+        "completed": { "type": "boolean" },
+        "note": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "mode", "plannedMinutes", "completedMinutes", "completed", "createdAt"]
+    },
+    "Habit": {
+      "title": "Habit",
+      "description": "Daily healthy digital or Islamic habit record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string", "enum": ["ISLAMIC", "FOCUS", "HEALTH", "DIGITAL", "STUDY"] },
+        "targetPerDay": { "type": "integer" },
+        "streak": { "type": "integer" },
+        "completedDates": { "type": "array", "description": "Bounded ISO date keys (yyyy-MM-dd)." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "category", "targetPerDay", "streak", "completedDates", "createdAt", "updatedAt"]
+    },
+    "LockdownSchedule": {
+      "title": "LockdownSchedule",
+      "description": "Device Lockdown custom automatic schedule.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "label": { "type": "string" },
+        "startHour": { "type": "integer" },
+        "startMinute": { "type": "integer" },
+        "endHour": { "type": "integer" },
+        "endMinute": { "type": "integer" },
+        "activeDays": { "type": "array", "description": "List of day indices 1..7 (Mon..Sun)." },
+        "enabled": { "type": "boolean" },
+        "paused": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "label", "startHour", "startMinute", "endHour", "endMinute", "activeDays", "enabled", "paused", "createdAt", "updatedAt"]
+    },
+    "FavoriteHadith": {
+      "title": "FavoriteHadith",
+      "description": "Bookmarked verified Hadith.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "hadithKey": { "type": "string" },
+        "collectionName": { "type": "string" },
+        "hadithNumber": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "hadithKey", "collectionName", "hadithNumber", "createdAt"]
+    },
+    "ProtectionLog": {
+      "title": "ProtectionLog",
+      "description": "Real history record of blocked site/app/lockdown actions.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "target": { "type": "string" },
+        "category": { "type": "string" },
+        "action": { "type": "string", "enum": ["BLOCKED", "UNBLOCKED", "LOCKDOWN_START", "LOCKDOWN_END", "TAMPER_ALERT"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "target", "category", "action", "createdAt"]
+    },
+    "FamilyLink": {
+      "title": "FamilyLink",
+      "description": "Parental control link between parent and child device.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "childUid": { "type": "string" },
+        "childLabel": { "type": "string" },
+        "inviteCode": { "type": "string" },
+        "dailyLimitMinutes": { "type": "integer" },
+        "remoteBlockedSites": { "type": "array" },
+        "remoteBlockedApps": { "type": "array" },
+        "status": { "type": "string", "enum": ["PENDING", "ACTIVE", "PAUSED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "childLabel", "inviteCode", "dailyLimitMinutes", "remoteBlockedSites", "remoteBlockedApps", "status", "createdAt", "updatedAt"]
+    },
+    "PartnerLink": {
+      "title": "PartnerLink",
+      "description": "Accountability partner link with privacy sharing toggles.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "partnerUid": { "type": "string" },
+        "partnerLabel": { "type": "string" },
+        "inviteCode": { "type": "string" },
+        "shareFocus": { "type": "boolean" },
+        "shareHabits": { "type": "boolean" },
+        "shareScreenTime": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["PENDING", "ACTIVE", "REMOVED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "partnerLabel", "inviteCode", "shareFocus", "shareHabits", "shareScreenTime", "status", "createdAt", "updatedAt"]
+    },
+    "HadithItem": {
+      "title": "HadithItem",
+      "description": "Verified Hadith published by Super Admin.",
+      "type": "object",
+      "properties": {
+        "arabicText": { "type": "string" },
+        "bengaliPronunciation": { "type": "string" },
+        "bengaliTranslation": { "type": "string" },
+        "bengaliSimpleMeaning": { "type": "string" },
+        "englishTranslation": { "type": "string" },
+        "collectionName": { "type": "string" },
+        "hadithNumber": { "type": "string" },
+        "authenticity": { "type": "string" },
+        "sourceReference": { "type": "string" },
+        "category": { "type": "string" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["arabicText", "bengaliPronunciation", "bengaliTranslation", "bengaliSimpleMeaning", "collectionName", "hadithNumber", "authenticity", "sourceReference", "category", "published", "createdAt", "updatedAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Islamic reminder or app announcement managed by Super Admin.",
+      "type": "object",
+      "properties": {
+        "titleBn": { "type": "string" },
+        "titleEn": { "type": "string" },
+        "bodyBn": { "type": "string" },
+        "bodyEn": { "type": "string" },
+        "category": { "type": "string", "enum": ["HADITH", "REMINDER", "ANNOUNCEMENT", "MAINTENANCE"] },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["titleBn", "titleEn", "bodyBn", "bodyEn", "category", "published", "createdAt"]
+    },
+    "AppConfig": {
+      "title": "AppConfig",
+      "description": "Admin-managed developer profile and app metadata configuration.",
+      "type": "object",
+      "properties": {
+        "developerName": { "type": "string" },
+        "developerTitle": { "type": "string" },
+        "facebookUrl": { "type": "string" },
+        "developerBioBn": { "type": "string" },
+        "developerBioEn": { "type": "string" },
+        "appVersion": { "type": "string" },
+        "maintenanceMessage": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["developerName", "developerTitle", "facebookUrl", "appVersion", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profiles and cloud-synced settings isolated per user."
+    },
+    "/users/{userId}/blocked_websites/{siteId}": {
+      "schema": { "$ref": "#/entities/BlockedWebsite" },
+      "description": "User custom blocked websites."
+    },
+    "/users/{userId}/blocked_apps/{appId}": {
+      "schema": { "$ref": "#/entities/BlockedApp" },
+      "description": "User blocked apps and limits."
+    },
+    "/users/{userId}/focus_sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/FocusSession" },
+      "description": "User focus history and session stats."
+    },
+    "/users/{userId}/habits/{habitId}": {
+      "schema": { "$ref": "#/entities/Habit" },
+      "description": "User daily habits and streaks."
+    },
+    "/users/{userId}/lockdown_schedules/{scheduleId}": {
+      "schema": { "$ref": "#/entities/LockdownSchedule" },
+      "description": "Device Lockdown schedules."
+    },
+    "/users/{userId}/favorite_hadiths/{hadithId}": {
+      "schema": { "$ref": "#/entities/FavoriteHadith" },
+      "description": "User bookmarked Hadith references."
+    },
+    "/users/{userId}/protection_logs/{logId}": {
+      "schema": { "$ref": "#/entities/ProtectionLog" },
+      "description": "Blocking and lockdown history logs."
+    },
+    "/family_links/{linkId}": {
+      "schema": { "$ref": "#/entities/FamilyLink" },
+      "description": "Parental control links between parent and child."
+    },
+    "/partner_links/{linkId}": {
+      "schema": { "$ref": "#/entities/PartnerLink" },
+      "description": "Accountability partner links."
+    },
+    "/hadiths/{hadithId}": {
+      "schema": { "$ref": "#/entities/HadithItem" },
+      "description": "Super Admin-curated verified Hadith library."
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Islamic reminders and announcements."
+    },
+    "/app_config/{configId}": {
+      "schema": { "$ref": "#/entities/AppConfig" },
+      "description": "Developer profile and global app settings."
+    },
+    "/admins/{uid}": {
+      "schema": "string",
+      "description": "Admin role allowlist marker documents (read own only, server-provisioned)."
+    }
+  }
+}

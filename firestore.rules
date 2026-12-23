@@ -1,0 +1,430 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL HELPERS ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Admin check strictly verifies email_verified == true OR trusted /admins/{uid} marker doc
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email == 'zihad21523@gmail.com' &&
+         request.auth.token.email_verified == true) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    // --- VALIDATION HELPERS ---
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+             (!('email' in data) || data.email == null || (data.email is string && data.email.size() <= 180)) &&
+             data.role in ['USER', 'PARENT', 'CHILD'] &&
+             data.language in ['bn', 'en'] &&
+             data.themeMode in ['system', 'light', 'dark'] &&
+             data.protectionLevel in ['BASIC', 'MODERATE', 'STRONG'] &&
+             data.dailyScreenLimitMinutes is int && data.dailyScreenLimitMinutes >= 30 && data.dailyScreenLimitMinutes <= 960 &&
+             data.dailyFocusGoalMinutes is int && data.dailyFocusGoalMinutes >= 15 && data.dailyFocusGoalMinutes <= 720 &&
+             data.prayerCity is string && data.prayerCity.size() >= 1 && data.prayerCity.size() <= 60 &&
+             data.prayerMethod is string && data.prayerMethod.size() >= 1 && data.prayerMethod.size() <= 60 &&
+             data.suspended is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidBlockedWebsite(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+             data.domain is string && data.domain.size() >= 3 && data.domain.size() <= 200 &&
+             data.category in ['ADULT', 'GAMBLING', 'DATING', 'MALWARE', 'PHISHING', 'SCAM', 'ADS', 'TRACKER', 'SOCIAL', 'CUSTOM'] &&
+             data.enabled is bool &&
+             data.scheduled is bool &&
+             data.scheduleLabel is string && data.scheduleLabel.size() <= 80 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidBlockedApp(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+             data.packageName is string && data.packageName.size() >= 3 && data.packageName.size() <= 160 &&
+             data.appName is string && data.appName.size() >= 1 && data.appName.size() <= 100 &&
+             data.mode in ['QUICK', 'ALWAYS', 'SCHEDULED', 'STUDY', 'WORK', 'SLEEP'] &&
+             data.dailyLimitMinutes is int && data.dailyLimitMinutes >= 0 && data.dailyLimitMinutes <= 1440 &&
+             data.weeklyLimitMinutes is int && data.weeklyLimitMinutes >= 0 && data.weeklyLimitMinutes <= 10080 &&
+             data.enabled is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidFocusSession(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+             data.mode in ['FOCUS', 'POMODORO', 'STUDY', 'WORK', 'SLEEP', 'CUSTOM'] &&
+             data.plannedMinutes is int && data.plannedMinutes >= 1 && data.plannedMinutes <= 720 &&
+             data.completedMinutes is int && data.completedMinutes >= 0 && data.completedMinutes <= 720 &&
+             data.completed is bool &&
+             (!('note' in data) || data.note == null || (data.note is string && data.note.size() <= 200)) &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidHabit(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+             data.category in ['ISLAMIC', 'FOCUS', 'HEALTH', 'DIGITAL', 'STUDY'] &&
+             data.targetPerDay is int && data.targetPerDay >= 1 && data.targetPerDay <= 20 &&
+             data.streak is int && data.streak >= 0 && data.streak <= 36500 &&
+             data.completedDates is list && data.completedDates.size() <= 120 &&
+             (data.completedDates.size() == 0 || data.completedDates[0] is string) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidLockdownSchedule(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+             data.label is string && data.label.size() >= 1 && data.label.size() <= 80 &&
+             data.startHour is int && data.startHour >= 0 && data.startHour <= 23 &&
+             data.startMinute is int && data.startMinute >= 0 && data.startMinute <= 59 &&
+             data.endHour is int && data.endHour >= 0 && data.endHour <= 23 &&
+             data.endMinute is int && data.endMinute >= 0 && data.endMinute <= 59 &&
+             data.activeDays is list && data.activeDays.size() <= 7 &&
+             (data.activeDays.size() == 0 || data.activeDays[0] is int) &&
+             data.enabled is bool &&
+             data.paused is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidFavoriteHadith(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+             data.hadithKey is string && data.hadithKey.size() >= 1 && data.hadithKey.size() <= 80 &&
+             data.collectionName is string && data.collectionName.size() >= 1 && data.collectionName.size() <= 100 &&
+             data.hadithNumber is string && data.hadithNumber.size() >= 1 && data.hadithNumber.size() <= 40 &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidProtectionLog(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+             data.target is string && data.target.size() >= 1 && data.target.size() <= 200 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+             data.action in ['BLOCKED', 'UNBLOCKED', 'LOCKDOWN_START', 'LOCKDOWN_END', 'TAMPER_ALERT'] &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidFamilyLink(data) {
+      return data.ownerId is string && data.ownerId.size() <= 128 &&
+             (!('childUid' in data) || data.childUid == null || (data.childUid is string && data.childUid.size() <= 128)) &&
+             data.childLabel is string && data.childLabel.size() >= 1 && data.childLabel.size() <= 80 &&
+             data.inviteCode is string && data.inviteCode.size() >= 4 && data.inviteCode.size() <= 16 &&
+             data.dailyLimitMinutes is int && data.dailyLimitMinutes >= 30 && data.dailyLimitMinutes <= 960 &&
+             data.remoteBlockedSites is list && data.remoteBlockedSites.size() <= 50 &&
+             (data.remoteBlockedSites.size() == 0 || data.remoteBlockedSites[0] is string) &&
+             data.remoteBlockedApps is list && data.remoteBlockedApps.size() <= 50 &&
+             (data.remoteBlockedApps.size() == 0 || data.remoteBlockedApps[0] is string) &&
+             data.status in ['PENDING', 'ACTIVE', 'PAUSED'] &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidPartnerLink(data) {
+      return data.ownerId is string && data.ownerId.size() <= 128 &&
+             (!('partnerUid' in data) || data.partnerUid == null || (data.partnerUid is string && data.partnerUid.size() <= 128)) &&
+             data.partnerLabel is string && data.partnerLabel.size() >= 1 && data.partnerLabel.size() <= 80 &&
+             data.inviteCode is string && data.inviteCode.size() >= 4 && data.inviteCode.size() <= 16 &&
+             data.shareFocus is bool &&
+             data.shareHabits is bool &&
+             data.shareScreenTime is bool &&
+             data.status in ['PENDING', 'ACTIVE', 'REMOVED'] &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidHadithItem(data) {
+      return data.arabicText is string && data.arabicText.size() >= 5 && data.arabicText.size() <= 2000 &&
+             data.bengaliPronunciation is string && data.bengaliPronunciation.size() >= 3 && data.bengaliPronunciation.size() <= 2000 &&
+             data.bengaliTranslation is string && data.bengaliTranslation.size() >= 3 && data.bengaliTranslation.size() <= 2000 &&
+             data.bengaliSimpleMeaning is string && data.bengaliSimpleMeaning.size() >= 3 && data.bengaliSimpleMeaning.size() <= 2000 &&
+             (!('englishTranslation' in data) || data.englishTranslation == null || (data.englishTranslation is string && data.englishTranslation.size() <= 2000)) &&
+             data.collectionName is string && data.collectionName.size() >= 2 && data.collectionName.size() <= 120 &&
+             data.hadithNumber is string && data.hadithNumber.size() >= 1 && data.hadithNumber.size() <= 40 &&
+             data.authenticity is string && data.authenticity.size() >= 2 && data.authenticity.size() <= 60 &&
+             data.sourceReference is string && data.sourceReference.size() >= 2 && data.sourceReference.size() <= 200 &&
+             data.category is string && data.category.size() >= 2 && data.category.size() <= 60 &&
+             data.published is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidAnnouncement(data) {
+      return data.titleBn is string && data.titleBn.size() >= 1 && data.titleBn.size() <= 140 &&
+             data.titleEn is string && data.titleEn.size() >= 1 && data.titleEn.size() <= 140 &&
+             data.bodyBn is string && data.bodyBn.size() >= 1 && data.bodyBn.size() <= 1000 &&
+             data.bodyEn is string && data.bodyEn.size() >= 1 && data.bodyEn.size() <= 1000 &&
+             data.category in ['HADITH', 'REMINDER', 'ANNOUNCEMENT', 'MAINTENANCE'] &&
+             data.published is bool &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidAppConfig(data) {
+      return data.developerName is string && data.developerName.size() >= 1 && data.developerName.size() <= 100 &&
+             data.developerTitle is string && data.developerTitle.size() >= 1 && data.developerTitle.size() <= 120 &&
+             data.facebookUrl is string && data.facebookUrl.size() >= 8 && data.facebookUrl.size() <= 300 &&
+             (!('developerBioBn' in data) || data.developerBioBn == null || (data.developerBioBn is string && data.developerBioBn.size() <= 1000)) &&
+             (!('developerBioEn' in data) || data.developerBioEn == null || (data.developerBioEn is string && data.developerBioEn.size() <= 1000)) &&
+             data.appVersion is string && data.appVersion.size() >= 1 && data.appVersion.size() <= 40 &&
+             (!('maintenanceMessage' in data) || data.maintenanceMessage == null || (data.maintenanceMessage is string && data.maintenanceMessage.size() <= 500)) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // --- ADMIN MARKER COLLECTION ---
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && isOwner(uid);
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    // --- USERS & SUBCOLLECTIONS ---
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isValidId(userId) &&
+                       isOwner(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().suspended == false &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'role', 'language', 'themeMode', 'protectionLevel', 'dailyScreenLimitMinutes', 'dailyFocusGoalMinutes', 'prayerCity', 'prayerMethod', 'suspended', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'email', 'role', 'language', 'themeMode', 'protectionLevel', 'dailyScreenLimitMinutes', 'dailyFocusGoalMinutes', 'prayerCity', 'prayerMethod', 'suspended', 'createdAt', 'updatedAt']);
+
+      allow update: if isValidId(userId) && isValidUserProfile(incoming()) && (
+        (isOwner(userId) &&
+         incoming().userId == existing().userId &&
+         incoming().createdAt == existing().createdAt &&
+         incoming().suspended == existing().suspended &&
+         incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'role', 'language', 'themeMode', 'protectionLevel', 'dailyScreenLimitMinutes', 'dailyFocusGoalMinutes', 'prayerCity', 'prayerMethod', 'updatedAt'])) ||
+        (isAdmin() &&
+         incoming().userId == existing().userId &&
+         incoming().createdAt == existing().createdAt &&
+         incoming().diff(existing()).affectedKeys().hasOnly(['suspended', 'updatedAt']))
+      );
+
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      // Subcollection: Blocked Websites
+      match /blocked_websites/{siteId} {
+        allow get: if isValidId(userId) && isValidId(siteId) && isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isValidId(userId) && isValidId(siteId) && isOwner(userId) &&
+                         isValidBlockedWebsite(incoming()) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'domain', 'category', 'enabled', 'scheduled', 'scheduleLabel', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'domain', 'category', 'enabled', 'scheduled', 'scheduleLabel', 'createdAt', 'updatedAt']);
+        allow update: if isValidId(userId) && isValidId(siteId) && isOwner(userId) &&
+                         isValidBlockedWebsite(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['domain', 'category', 'enabled', 'scheduled', 'scheduleLabel', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(siteId) && isOwner(userId);
+      }
+
+      // Subcollection: Blocked Apps
+      match /blocked_apps/{appId} {
+        allow get: if isValidId(userId) && isValidId(appId) && isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isValidId(userId) && isValidId(appId) && isOwner(userId) &&
+                         isValidBlockedApp(incoming()) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'packageName', 'appName', 'mode', 'dailyLimitMinutes', 'weeklyLimitMinutes', 'enabled', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'packageName', 'appName', 'mode', 'dailyLimitMinutes', 'weeklyLimitMinutes', 'enabled', 'createdAt', 'updatedAt']);
+        allow update: if isValidId(userId) && isValidId(appId) && isOwner(userId) &&
+                         isValidBlockedApp(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['appName', 'mode', 'dailyLimitMinutes', 'weeklyLimitMinutes', 'enabled', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(appId) && isOwner(userId);
+      }
+
+      // Subcollection: Focus Sessions
+      match /focus_sessions/{sessionId} {
+        allow get: if isValidId(userId) && isValidId(sessionId) && isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isValidId(userId) && isValidId(sessionId) && isOwner(userId) &&
+                         isValidFocusSession(incoming()) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'mode', 'plannedMinutes', 'completedMinutes', 'completed', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'mode', 'plannedMinutes', 'completedMinutes', 'completed', 'note', 'createdAt']);
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(sessionId) && isOwner(userId);
+      }
+
+      // Subcollection: Habits
+      match /habits/{habitId} {
+        allow get: if isValidId(userId) && isValidId(habitId) && isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isValidId(userId) && isValidId(habitId) && isOwner(userId) &&
+                         isValidHabit(incoming()) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'title', 'category', 'targetPerDay', 'streak', 'completedDates', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'category', 'targetPerDay', 'streak', 'completedDates', 'createdAt', 'updatedAt']);
+        allow update: if isValidId(userId) && isValidId(habitId) && isOwner(userId) &&
+                         isValidHabit(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'targetPerDay', 'streak', 'completedDates', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(habitId) && isOwner(userId);
+      }
+
+      // Subcollection: Lockdown Schedules
+      match /lockdown_schedules/{scheduleId} {
+        allow get: if isValidId(userId) && isValidId(scheduleId) && isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isValidId(userId) && isValidId(scheduleId) && isOwner(userId) &&
+                         isValidLockdownSchedule(incoming()) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'label', 'startHour', 'startMinute', 'endHour', 'endMinute', 'activeDays', 'enabled', 'paused', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'label', 'startHour', 'startMinute', 'endHour', 'endMinute', 'activeDays', 'enabled', 'paused', 'createdAt', 'updatedAt']);
+        allow update: if isValidId(userId) && isValidId(scheduleId) && isOwner(userId) &&
+                         isValidLockdownSchedule(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['label', 'startHour', 'startMinute', 'endHour', 'endMinute', 'activeDays', 'enabled', 'paused', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(scheduleId) && isOwner(userId);
+      }
+
+      // Subcollection: Favorite Hadiths
+      match /favorite_hadiths/{hadithId} {
+        allow get: if isValidId(userId) && isValidId(hadithId) && isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isValidId(userId) && isValidId(hadithId) && isOwner(userId) &&
+                         isValidFavoriteHadith(incoming()) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'hadithKey', 'collectionName', 'hadithNumber', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'hadithKey', 'collectionName', 'hadithNumber', 'createdAt']);
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(hadithId) && isOwner(userId);
+      }
+
+      // Subcollection: Protection Logs
+      match /protection_logs/{logId} {
+        allow get: if isValidId(userId) && isValidId(logId) && isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isValidId(userId) && isValidId(logId) && isOwner(userId) &&
+                         isValidProtectionLog(incoming()) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'target', 'category', 'action', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'target', 'category', 'action', 'createdAt']);
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(logId) && isOwner(userId);
+      }
+    }
+
+    // --- PARENTAL CONTROL LINKS ---
+    match /family_links/{linkId} {
+      allow get: if isValidId(linkId) && isSignedIn() && (existing().ownerId == request.auth.uid || existing().childUid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || resource.data.childUid == request.auth.uid || isAdmin());
+      allow create: if isValidId(linkId) && isSignedIn() &&
+                       isValidFamilyLink(incoming()) &&
+                       incoming().ownerId == request.auth.uid &&
+                       incoming().keys().hasAll(['ownerId', 'childLabel', 'inviteCode', 'dailyLimitMinutes', 'remoteBlockedSites', 'remoteBlockedApps', 'status', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['ownerId', 'childUid', 'childLabel', 'inviteCode', 'dailyLimitMinutes', 'remoteBlockedSites', 'remoteBlockedApps', 'status', 'createdAt', 'updatedAt']);
+      allow update: if isValidId(linkId) && isSignedIn() && isValidFamilyLink(incoming()) && (
+        (existing().ownerId == request.auth.uid &&
+         incoming().ownerId == existing().ownerId &&
+         incoming().createdAt == existing().createdAt &&
+         incoming().diff(existing()).affectedKeys().hasOnly(['childUid', 'childLabel', 'dailyLimitMinutes', 'remoteBlockedSites', 'remoteBlockedApps', 'status', 'updatedAt'])) ||
+        (existing().childUid == request.auth.uid &&
+         incoming().ownerId == existing().ownerId &&
+         incoming().createdAt == existing().createdAt &&
+         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+        isAdmin()
+      );
+      allow delete: if isValidId(linkId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // --- ACCOUNTABILITY PARTNER LINKS ---
+    match /partner_links/{linkId} {
+      allow get: if isValidId(linkId) && isSignedIn() && (existing().ownerId == request.auth.uid || existing().partnerUid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || resource.data.partnerUid == request.auth.uid || isAdmin());
+      allow create: if isValidId(linkId) && isSignedIn() &&
+                       isValidPartnerLink(incoming()) &&
+                       incoming().ownerId == request.auth.uid &&
+                       incoming().keys().hasAll(['ownerId', 'partnerLabel', 'inviteCode', 'shareFocus', 'shareHabits', 'shareScreenTime', 'status', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['ownerId', 'partnerUid', 'partnerLabel', 'inviteCode', 'shareFocus', 'shareHabits', 'shareScreenTime', 'status', 'createdAt', 'updatedAt']);
+      allow update: if isValidId(linkId) && isSignedIn() && isValidPartnerLink(incoming()) && (
+        (existing().ownerId == request.auth.uid &&
+         incoming().ownerId == existing().ownerId &&
+         incoming().createdAt == existing().createdAt &&
+         incoming().diff(existing()).affectedKeys().hasOnly(['partnerUid', 'partnerLabel', 'shareFocus', 'shareHabits', 'shareScreenTime', 'status', 'updatedAt'])) ||
+        (existing().partnerUid == request.auth.uid &&
+         incoming().ownerId == existing().ownerId &&
+         incoming().createdAt == existing().createdAt &&
+         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+        isAdmin()
+      );
+      allow delete: if isValidId(linkId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // --- VERIFIED HADITH LIBRARY (Super Admin writes, signed-in users read published) ---
+    match /hadiths/{hadithId} {
+      allow get: if isValidId(hadithId) && isSignedIn() && (existing().published == true || isAdmin());
+      allow list: if isSignedIn() && (resource.data.published == true || isAdmin());
+      allow create: if isValidId(hadithId) && isAdmin() &&
+                       isValidHadithItem(incoming()) &&
+                       incoming().keys().hasAll(['arabicText', 'bengaliPronunciation', 'bengaliTranslation', 'bengaliSimpleMeaning', 'collectionName', 'hadithNumber', 'authenticity', 'sourceReference', 'category', 'published', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['arabicText', 'bengaliPronunciation', 'bengaliTranslation', 'bengaliSimpleMeaning', 'englishTranslation', 'collectionName', 'hadithNumber', 'authenticity', 'sourceReference', 'category', 'published', 'createdAt', 'updatedAt']);
+      allow update: if isValidId(hadithId) && isAdmin() &&
+                       isValidHadithItem(incoming()) &&
+                       incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(hadithId) && isAdmin();
+    }
+
+    // --- ANNOUNCEMENTS / ISLAMIC REMINDERS ---
+    match /announcements/{announcementId} {
+      allow get: if isValidId(announcementId) && isSignedIn() && (existing().published == true || isAdmin());
+      allow list: if isSignedIn() && (resource.data.published == true || isAdmin());
+      allow create: if isValidId(announcementId) && isAdmin() &&
+                       isValidAnnouncement(incoming()) &&
+                       incoming().keys().hasAll(['titleBn', 'titleEn', 'bodyBn', 'bodyEn', 'category', 'published', 'createdAt']) &&
+                       incoming().keys().hasOnly(['titleBn', 'titleEn', 'bodyBn', 'bodyEn', 'category', 'published', 'createdAt']);
+      allow update: if isValidId(announcementId) && isAdmin() &&
+                       isValidAnnouncement(incoming()) &&
+                       incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(announcementId) && isAdmin();
+    }
+
+    // --- GLOBAL APP CONFIG (Developer profile, version, notices) ---
+    match /app_config/{configId} {
+      allow get: if isValidId(configId) && isSignedIn();
+      allow list: if isSignedIn();
+      allow create, update: if isValidId(configId) && isAdmin() &&
+                               isValidAppConfig(incoming()) &&
+                               incoming().keys().hasAll(['developerName', 'developerTitle', 'facebookUrl', 'appVersion', 'updatedAt']) &&
+                               incoming().keys().hasOnly(['developerName', 'developerTitle', 'facebookUrl', 'developerBioBn', 'developerBioEn', 'appVersion', 'maintenanceMessage', 'updatedAt']);
+      allow delete: if false;
+    }
+  }
+}

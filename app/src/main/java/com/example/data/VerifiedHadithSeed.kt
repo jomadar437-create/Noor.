@@ -1,0 +1,147 @@
+package com.example.data
+
+object VerifiedHadithSeed {
+    // Strictly well-known, universally verified authentic (Sahih) Hadiths from Sahih al-Bukhari & Sahih Muslim.
+    val items: List<HadithItem> = listOf(
+        HadithItem(
+            id = "bukhari_1",
+            arabicText = "إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى",
+            bengaliPronunciation = "ইন্নামাল আ'মালু বিন-নিয়্যাত, ওয়া ইন্নামা লিকুল্লিমরিইন মা নাওয়া।",
+            bengaliTranslation = "সমস্ত কাজ নিয়তের উপর নির্ভরশীল, এবং প্রত্যেকে তাই পাবে যা সে নিয়ত করবে।",
+            bengaliSimpleMeaning = "আপনি যে কাজই করুন না কেন, তার আসল মূল্য নির্ভর করে আপনার মনের সৎ উদ্দেশ্যের ওপর। তাই প্রতিদিন পড়াশোনা, কাজ বা ফোন ব্যবহারের আগে ভালো নিয়ত করুন।",
+            englishTranslation = "Actions are judged by intentions, and every person will get what they intended.",
+            collectionName = "Sahih al-Bukhari",
+            hadithNumber = "1",
+            authenticity = "Sahih (সহীহ)",
+            sourceReference = "Book of Revelation (Kitab al-Wahy), Hadith 1",
+            category = "Intention",
+            published = true
+        ),
+        HadithItem(
+            id = "bukhari_6412",
+            arabicText = "نِعْمَتَانِ مَغْبُونٌ فِيهِمَا كَثِيرٌ مِنَ النَّاسِ: الصِّحَّةُ وَالْفَرَاغُ",
+            bengaliPronunciation = "নি'মাতানি মাগবূনুন ফীহিমা কাছীরুম মিনান নাস: আস-সিহহাতু ওয়াল ফারাগ।",
+            bengaliTranslation = "দুটি নিয়ামত আছে, যেগুলোর ব্যাপারে অনেক মানুষই ধোঁকায় থাকে (অপচয় করে): সুস্থতা এবং অবসর সময়।",
+            bengaliSimpleMeaning = "আমরা প্রায়ই সুস্থ থাকা অবস্থায় এবং অবসর সময়ে অযথা স্ক্রল করে মূল্যবান সময় নষ্ট করি। তাই সুস্থতা ও সময়কে উপকারী কাজে ব্যয় করাই বুদ্ধিমানের কাজ।",
+            englishTranslation = "There are two blessings which many people lose: health and free time for doing good.",
+            collectionName = "Sahih al-Bukhari",
+            hadithNumber = "6412",
+            authenticity = "Sahih (সহীহ)",
+            sourceReference = "Book of Heart Softeners (Kitab ar-Riqaq), Hadith 6412",
+            category = "Time",
+            published = true
+        ),
+        HadithItem(
+            id = "bukhari_6464",
+            arabicText = "أَحَبُّ الأَعْمَالِ إِلَى اللَّهِ أَدْوَمُهَا وَإِنْ قَلَّ",
+            bengaliPronunciation = "আহাব্বুল আ'মালি ইলাল্লাহি আদওয়ামুহা ওয়া ইন কাল্লা।",
+            bengaliTranslation = "আল্লাহর কাছে সবচেয়ে প্রিয় আমল হলো তাই, যা নিয়মিত করা হয়, যদিও তা পরিমাণে অল্প হয়।",
+            bengaliSimpleMeaning = "একদিনে অনেক কিছু করার চেয়ে প্রতিদিন অল্প অল্প করে ভালো অভ্যাস ধরে রাখা অনেক বেশি কার্যকর ও আল্লাহর কাছে প্রিয়।",
+            englishTranslation = "The most beloved deeds to Allah are those that are most consistent, even if they are small.",
+            collectionName = "Sahih al-Bukhari",
+            hadithNumber = "6464",
+            authenticity = "Sahih (সহীহ)",
+            sourceReference = "Book of Heart Softeners (Kitab ar-Riqaq), Hadith 6464",
+            category = "Habits",
+            published = true
+        ),
+        HadithItem(
+            id = "bukhari_6018",
+            arabicText = "مَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الآخِرِ فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ",
+            bengaliPronunciation = "মান কানা ইউ'মিনু বিল্লাহি ওয়াল ইয়াওমিল আখিরি ফালইয়াকুল খাইরান আও লিয়াসমুত।",
+            bengaliTranslation = "যে ব্যক্তি আল্লাহ ও শেষ দিবসের প্রতি ঈমান রাখে, সে যেন উত্তম কথা বলে অথবা চুপ থাকে।",
+            bengaliSimpleMeaning = "বাস্তবে কিংবা সোশ্যাল মিডিয়ায় অপ্রয়োজনীয় তর্ক, গীবত বা খারাপ কথা বলা থেকে বিরত থাকুন। ভালো কিছু লিখুন বা বলুন, নতুবা নীরব থাকুন।",
+            englishTranslation = "Whoever believes in Allah and the Last Day should speak a good word or remain silent.",
+            collectionName = "Sahih al-Bukhari",
+            hadithNumber = "6018",
+            authenticity = "Sahih (সহীহ)",
+            sourceReference = "Book of Good Manners (Kitab al-Adab), Hadith 6018",
+            category = "Character",
+            published = true
+        ),
+        HadithItem(
+            id = "bukhari_52",
+            arabicText = "أَلَا وَإِنَّ فِي الْجَسَدِ مُضْغَةً إِذَا صَلَحَتْ صَلَحَ الْجَسَدُ كُلُّهُ، وَإِذَا فَسَدَتْ فَسَدَ الْجَسَدُ كُلُّهُ، أَلَا وَهِيَ الْقَلْبُ",
+            bengaliPronunciation = "আলা ওয়া ইন্না ফিল জাসাদি মুদগাতান ইযা সালাহাত সালাহাল জাসাদু কুল্লুহু, ওয়া ইযা ফাসাদাত ফাসাদাল জাসাদু কুল্লুহু, আলা ওয়া হিয়াল কালব।",
+            bengaliTranslation = "জেনে রাখো, শরীরের মধ্যে এক টুকরো গোশত আছে; তা যদি সুস্থ ও পবিত্র থাকে তবে পুরো শরীরই ঠিক থাকে, আর তা নষ্ট হলে পুরো শরীরই নষ্ট হয়ে যায়। জেনে রাখো, তা হলো অন্তর।",
+            bengaliSimpleMeaning = "আমাদের চোখ ও কান যা দেখে ও শোনে তার প্রভাব সরাসরি অন্তরে পড়ে। খারাপ কন্টেন্ট থেকে নিজেকে রক্ষা করলে মন ও জীবন দুটোই পবিত্র থাকে।",
+            englishTranslation = "Beware! There is a piece of flesh in the body; if it becomes good, the whole body becomes good, and if it gets spoiled, the whole body gets spoiled. Truly, it is the heart.",
+            collectionName = "Sahih al-Bukhari",
+            hadithNumber = "52",
+            authenticity = "Sahih (সহীহ)",
+            sourceReference = "Book of Belief (Kitab al-Iman), Hadith 52",
+            category = "Purity",
+            published = true
+        ),
+        HadithItem(
+            id = "bukhari_6116",
+            arabicText = "أَنَّ رَجُلًا قَالَ لِلنَّبِيِّ ﷺ أَوْصِنِي، قَالَ: لَا تَغْضَبْ",
+            bengaliPronunciation = "আন্না রাজুলান কালা লিন-নাবিয়্যি (সা.) আওসিনী, কালা: লা তাগদাব।",
+            bengaliTranslation = "এক ব্যক্তি নবী (সা.)-কে বললেন, আমাকে উপদেশ দিন। তিনি বললেন: রাগ করো না।",
+            bengaliSimpleMeaning = "রাগ মানুষের বিবেক ও আত্মনিয়ন্ত্রণ কেড়ে নেয়। কঠিন মুহূর্তে নিজেকে শান্ত রাখুন এবং অস্থির সময়ে ফোন বা তর্ক থেকে দূরে থাকুন।",
+            englishTranslation = "A man said to the Prophet, 'Advise me!' The Prophet said, 'Do not become angry and furious.'",
+            collectionName = "Sahih al-Bukhari",
+            hadithNumber = "6116",
+            authenticity = "Sahih (সহীহ)",
+            sourceReference = "Book of Good Manners (Kitab al-Adab), Hadith 6116",
+            category = "Self-Control",
+            published = true
+        ),
+        HadithItem(
+            id = "bukhari_13",
+            arabicText = "لَا يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لِأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ",
+            bengaliPronunciation = "লা ইউ'মিনু আহাদুকুম হাত্তা ইউহিব্বা লি-আখীহি মা ইউহিব্বু লিনাফসিহী।",
+            bengaliTranslation = "তোমাদের কেউই প্রকৃত মুমিন হতে পারবে না, যতক্ষণ না সে নিজের জন্য যা পছন্দ করে তা তার ভাইয়ের জন্যও পছন্দ করবে।",
+            bengaliSimpleMeaning = "পরিবার ও বন্ধুদের প্রতি সহানুভূতিশীল হোন। নিজের যেমন নিরাপত্তা ও কল্যাণ চান, অন্যেরও তেমনি কল্যাণ কামনা করুন।",
+            englishTranslation = "None of you will have faith till he wishes for his brother what he likes for himself.",
+            collectionName = "Sahih al-Bukhari",
+            hadithNumber = "13",
+            authenticity = "Sahih (সহীহ)",
+            sourceReference = "Book of Belief (Kitab al-Iman), Hadith 13",
+            category = "Character",
+            published = true
+        ),
+        HadithItem(
+            id = "muslim_223",
+            arabicText = "الطُّهُورُ شَطْرُ الإِيمَانِ",
+            bengaliPronunciation = "আত-তূহূরু শাতরুল ঈমান।",
+            bengaliTranslation = "পবিত্রতা হলো ঈমানের অর্ধেক।",
+            bengaliSimpleMeaning = "শরীর, পোশাক, মন ও ডিজিটাল অভ্যাস—সবকিছুতেই পবিত্রতা ও পরিচ্ছন্নতা বজায় রাখা একজন মুমিনের অন্যতম বৈশিষ্ট্য।",
+            englishTranslation = "Cleanliness is half of faith.",
+            collectionName = "Sahih Muslim",
+            hadithNumber = "223",
+            authenticity = "Sahih (সহীহ)",
+            sourceReference = "Book of Purification (Kitab at-Taharah), Hadith 223",
+            category = "Purity",
+            published = true
+        ),
+        HadithItem(
+            id = "muslim_2699",
+            arabicText = "مَنْ سَلَكَ طَرِيقًا يَلْتَمِسُ فِيهِ عِلْمًا سَهَّلَ اللَّهُ لَهُ بِهِ طَرِيقًا إِلَى الْجَنَّةِ",
+            bengaliPronunciation = "মান সালাকা তারীকান ইয়ালতামিসু ফীহি ইলমান সাহহালাল্লাহু লাহু বিহী তারীকান ইলাল জান্নাহ।",
+            bengaliTranslation = "যে ব্যক্তি জ্ঞান অর্জনের উদ্দেশ্যে কোনো পথে চলে, আল্লাহ তার জন্য জান্নাতের পথ সহজ করে দেন।",
+            bengaliSimpleMeaning = "ইন্টারনেটকে ক্ষতিকর বিনোদনের বদলে পড়াশোনা ও উপকারী জ্ঞান অর্জনের মাধ্যম বানিয়ে নিন।",
+            englishTranslation = "Whoever treads a path in search of knowledge, Allah will make easy for him the path to Paradise.",
+            collectionName = "Sahih Muslim",
+            hadithNumber = "2699",
+            authenticity = "Sahih (সহীহ)",
+            sourceReference = "Book of Remembrance & Supplication, Hadith 2699",
+            category = "Knowledge",
+            published = true
+        ),
+        HadithItem(
+            id = "muslim_2588",
+            arabicText = "مَا نَقَصَتْ صَدَقَةٌ مِنْ مَالٍ، وَمَا زَادَ اللَّهُ عَبْدًا بِعَفْوٍ إِلَّا عِزًّا",
+            bengaliPronunciation = "মা নাকাসাত সাদাকাতুম মিম মালিন, ওয়া মা যাদাল্লাহু আবদান বি-আফউইন ইল্লা ইয্যা।",
+            bengaliTranslation = "দান-সদকা করলে সম্পদ কখনো কমে না, আর ক্ষমা করলে আল্লাহ বান্দার সম্মান কেবল বাড়িয়ে দেন।",
+            bengaliSimpleMeaning = "অন্যকে সাহায্য করা ও ক্ষমা করার মধ্যে রয়েছে প্রকৃত শান্তি ও মর্যাদা।",
+            englishTranslation = "Charity does not decrease wealth; and no one forgives except that Allah increases his honor.",
+            collectionName = "Sahih Muslim",
+            hadithNumber = "2588",
+            authenticity = "Sahih (সহীহ)",
+            sourceReference = "Book of Virtue & Joining Ties, Hadith 2588",
+            category = "Character",
+            published = true
+        )
+    )
+}

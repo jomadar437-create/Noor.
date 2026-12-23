@@ -1,0 +1,6 @@
+{
+  "name": "NOOR",
+  "description": "Digital protection, focus, device lockdown, screen time control, and Islamic lifestyle companion.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

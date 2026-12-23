@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NOOR</string>
+    <string name="accessibility_service_description">NOOR uses Accessibility Service only with your permission to detect and restrict selected distracting apps, Reels, Shorts, and Status feeds during Protection or Focus sessions. No private messages, passwords, or keystrokes are collected.</string>
+    <string name="device_admin_description">NOOR Device Administration enables optional protection lock and tamper prevention during Device Lockdown schedules.</string>
+    <string name="vpn_notification_channel_name">NOOR Safe Internet Protection</string>
+    <string name="alerts_notification_channel_name">NOOR Reminders &amp; Alerts</string>
+    <string name="prayer_notification_channel_name">NOOR Prayer Times &amp; Hadith</string>
+</resources>
